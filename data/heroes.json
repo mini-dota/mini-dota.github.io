@@ -3015,7 +3015,7 @@
       "name": "Shadow Hunter",
       "lore_name": null,
       "race": null,
-      "primary_stat": "INT",
+      "primary_stat": "AGI",
       "roles": ["Support", "Stun", "Summoner"],
       "difficulty": 2,
       "difficulty_max": 4,
@@ -3040,8 +3040,8 @@
           "int": 17.0,
           "hp": 475,
           "mana": 255,
-          "damage_min": 19,
-          "damage_max": 25,
+          "damage_min": 22,
+          "damage_max": 28,
           "armor": null
         },
         {
@@ -3051,8 +3051,8 @@
           "int": 19.5,
           "hp": 525,
           "mana": 285,
-          "damage_min": 21,
-          "damage_max": 27,
+          "damage_min": 23,
+          "damage_max": 29,
           "armor": null
         },
         {
@@ -3062,8 +3062,8 @@
           "int": 22.0,
           "hp": 575,
           "mana": 330,
-          "damage_min": 24,
-          "damage_max": 30,
+          "damage_min": 25,
+          "damage_max": 31,
           "armor": null
         },
         {
@@ -3084,8 +3084,8 @@
           "int": 27.0,
           "hp": 675,
           "mana": 405,
-          "damage_min": 29,
-          "damage_max": 35,
+          "damage_min": 28,
+          "damage_max": 34,
           "armor": null
         },
         {
@@ -3095,8 +3095,8 @@
           "int": 29.5,
           "hp": 725,
           "mana": 435,
-          "damage_min": 31,
-          "damage_max": 37,
+          "damage_min": 29,
+          "damage_max": 35,
           "armor": null
         },
         {
@@ -3106,8 +3106,8 @@
           "int": 32.0,
           "hp": 775,
           "mana": 480,
-          "damage_min": 34,
-          "damage_max": 40,
+          "damage_min": 31,
+          "damage_max": 37,
           "armor": null
         },
         {
@@ -3117,8 +3117,8 @@
           "int": 34.5,
           "hp": 825,
           "mana": 510,
-          "damage_min": 36,
-          "damage_max": 42,
+          "damage_min": 32,
+          "damage_max": 38,
           "armor": null
         },
         {
@@ -3128,8 +3128,8 @@
           "int": 37.0,
           "hp": 875,
           "mana": 555,
-          "damage_min": 39,
-          "damage_max": 45,
+          "damage_min": 34,
+          "damage_max": 40,
           "armor": null
         },
         {
@@ -3139,8 +3139,8 @@
           "int": 39.5,
           "hp": 925,
           "mana": 585,
-          "damage_min": 41,
-          "damage_max": 47,
+          "damage_min": 35,
+          "damage_max": 41,
           "armor": null
         },
         {
@@ -3150,8 +3150,8 @@
           "int": 42.0,
           "hp": 975,
           "mana": 630,
-          "damage_min": 44,
-          "damage_max": 50,
+          "damage_min": 37,
+          "damage_max": 43,
           "armor": null
         },
         {
@@ -3161,8 +3161,8 @@
           "int": 44.5,
           "hp": 1025,
           "mana": 660,
-          "damage_min": 46,
-          "damage_max": 52,
+          "damage_min": 38,
+          "damage_max": 44,
           "armor": null
         },
         {
@@ -3172,8 +3172,8 @@
           "int": 47.0,
           "hp": 1075,
           "mana": 705,
-          "damage_min": 49,
-          "damage_max": 55,
+          "damage_min": 40,
+          "damage_max": 46,
           "armor": null
         },
         {
@@ -3183,8 +3183,8 @@
           "int": 49.5,
           "hp": 1125,
           "mana": 735,
-          "damage_min": 51,
-          "damage_max": 57,
+          "damage_min": 41,
+          "damage_max": 47,
           "armor": null
         },
         {
@@ -3194,8 +3194,8 @@
           "int": 52.0,
           "hp": 1175,
           "mana": 780,
-          "damage_min": 54,
-          "damage_max": 60,
+          "damage_min": 43,
+          "damage_max": 49,
           "armor": null
         },
         {
@@ -3205,8 +3205,8 @@
           "int": 54.5,
           "hp": 1225,
           "mana": 810,
-          "damage_min": 56,
-          "damage_max": 62,
+          "damage_min": 44,
+          "damage_max": 50,
           "armor": null
         },
         {
@@ -3216,8 +3216,8 @@
           "int": 57.0,
           "hp": 1275,
           "mana": 855,
-          "damage_min": 59,
-          "damage_max": 65,
+          "damage_min": 46,
+          "damage_max": 52,
           "armor": null
         },
         {
@@ -3227,8 +3227,8 @@
           "int": 59.5,
           "hp": 1325,
           "mana": 885,
-          "damage_min": 61,
-          "damage_max": 67,
+          "damage_min": 47,
+          "damage_max": 53,
           "armor": null
         },
         {
@@ -3238,8 +3238,8 @@
           "int": 62.0,
           "hp": 1375,
           "mana": 930,
-          "damage_min": 64,
-          "damage_max": 70,
+          "damage_min": 49,
+          "damage_max": 55,
           "armor": null
         },
         {
@@ -3249,8 +3249,8 @@
           "int": 64.5,
           "hp": 1425,
           "mana": 960,
-          "damage_min": 66,
-          "damage_max": 72,
+          "damage_min": 50,
+          "damage_max": 56,
           "armor": null
         }
       ],
@@ -8331,7 +8331,7 @@
       "name": "Firelord",
       "lore_name": null,
       "race": null,
-      "primary_stat": "INT",
+      "primary_stat": "AGI",
       "roles": ["Carry", "Summoner", "Pusher"],
       "difficulty": 2,
       "difficulty_max": 4,
@@ -8356,8 +8356,8 @@
           "int": 18.0,
           "hp": 475,
           "mana": 270,
-          "damage_min": 20,
-          "damage_max": 26,
+          "damage_min": 22,
+          "damage_max": 28,
           "armor": null
         },
         {
@@ -8367,8 +8367,8 @@
           "int": 20.5,
           "hp": 525,
           "mana": 300,
-          "damage_min": 22,
-          "damage_max": 28,
+          "damage_min": 23,
+          "damage_max": 29,
           "armor": null
         },
         {
@@ -8389,8 +8389,8 @@
           "int": 25.5,
           "hp": 625,
           "mana": 375,
-          "damage_min": 27,
-          "damage_max": 33,
+          "damage_min": 26,
+          "damage_max": 32,
           "armor": null
         },
         {
@@ -8400,8 +8400,8 @@
           "int": 28.0,
           "hp": 675,
           "mana": 420,
-          "damage_min": 30,
-          "damage_max": 36,
+          "damage_min": 28,
+          "damage_max": 34,
           "armor": null
         },
         {
@@ -8411,8 +8411,8 @@
           "int": 30.5,
           "hp": 725,
           "mana": 450,
-          "damage_min": 32,
-          "damage_max": 38,
+          "damage_min": 30,
+          "damage_max": 36,
           "armor": null
         },
         {
@@ -8422,8 +8422,8 @@
           "int": 33.0,
           "hp": 775,
           "mana": 495,
-          "damage_min": 35,
-          "damage_max": 41,
+          "damage_min": 31,
+          "damage_max": 37,
           "armor": null
         },
         {
@@ -8433,8 +8433,8 @@
           "int": 35.5,
           "hp": 825,
           "mana": 525,
-          "damage_min": 37,
-          "damage_max": 43,
+          "damage_min": 33,
+          "damage_max": 39,
           "armor": null
         },
         {
@@ -8444,8 +8444,8 @@
           "int": 38.0,
           "hp": 875,
           "mana": 570,
-          "damage_min": 40,
-          "damage_max": 46,
+          "damage_min": 34,
+          "damage_max": 40,
           "armor": null
         },
         {
@@ -8455,8 +8455,8 @@
           "int": 40.5,
           "hp": 925,
           "mana": 600,
-          "damage_min": 42,
-          "damage_max": 48,
+          "damage_min": 36,
+          "damage_max": 42,
           "armor": null
         },
         {
@@ -8466,8 +8466,8 @@
           "int": 43.0,
           "hp": 975,
           "mana": 645,
-          "damage_min": 45,
-          "damage_max": 51,
+          "damage_min": 38,
+          "damage_max": 44,
           "armor": null
         },
         {
@@ -8477,8 +8477,8 @@
           "int": 45.5,
           "hp": 1025,
           "mana": 675,
-          "damage_min": 47,
-          "damage_max": 53,
+          "damage_min": 39,
+          "damage_max": 45,
           "armor": null
         },
         {
@@ -8488,8 +8488,8 @@
           "int": 48.0,
           "hp": 1075,
           "mana": 720,
-          "damage_min": 50,
-          "damage_max": 56,
+          "damage_min": 41,
+          "damage_max": 47,
           "armor": null
         },
         {
@@ -8499,8 +8499,8 @@
           "int": 50.5,
           "hp": 1125,
           "mana": 750,
-          "damage_min": 52,
-          "damage_max": 58,
+          "damage_min": 42,
+          "damage_max": 48,
           "armor": null
         },
         {
@@ -8510,8 +8510,8 @@
           "int": 53.0,
           "hp": 1175,
           "mana": 795,
-          "damage_min": 55,
-          "damage_max": 61,
+          "damage_min": 44,
+          "damage_max": 50,
           "armor": null
         },
         {
@@ -8521,8 +8521,8 @@
           "int": 55.5,
           "hp": 1225,
           "mana": 825,
-          "damage_min": 57,
-          "damage_max": 63,
+          "damage_min": 46,
+          "damage_max": 52,
           "armor": null
         },
         {
@@ -8532,8 +8532,8 @@
           "int": 58.0,
           "hp": 1275,
           "mana": 870,
-          "damage_min": 60,
-          "damage_max": 66,
+          "damage_min": 47,
+          "damage_max": 53,
           "armor": null
         },
         {
@@ -8543,8 +8543,8 @@
           "int": 60.5,
           "hp": 1325,
           "mana": 900,
-          "damage_min": 62,
-          "damage_max": 68,
+          "damage_min": 49,
+          "damage_max": 55,
           "armor": null
         },
         {
@@ -8554,8 +8554,8 @@
           "int": 63.0,
           "hp": 1375,
           "mana": 945,
-          "damage_min": 65,
-          "damage_max": 71,
+          "damage_min": 50,
+          "damage_max": 56,
           "armor": null
         },
         {
@@ -8565,8 +8565,8 @@
           "int": 65.5,
           "hp": 1425,
           "mana": 975,
-          "damage_min": 67,
-          "damage_max": 73,
+          "damage_min": 52,
+          "damage_max": 58,
           "armor": null
         }
       ],
