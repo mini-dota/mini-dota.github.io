@@ -452,6 +452,10 @@ function showHeroDetail(id, el) {
           <span class="ability-type">${ab.type}</span>
         </div>
         <div class="ability-desc">${ab.description}</div>
+        ${ab.notes ? `<div style="margin-bottom:8px;">
+          <div style="color:var(--gold); font-size:12px; font-weight:600; margin-bottom:2px;">NOTES</div>
+          <div style="color:var(--text-dim); font-size:13px; line-height:1.5;">${ab.notes}</div>
+        </div>` : ''}
         ${ab.required_level ? `<div class="ability-req">Requires Ability Level ${ab.required_level}${ab.hero_level_required ? ` / Hero Level ${ab.hero_level_required}` : ''}</div>` : ''}
         ${colKeys.length + metaKeys.length > 0 ? `
           <div class="levels-table-wrap">
@@ -1815,7 +1819,7 @@ function showInlineDetail(gridId, cardEl, htmlContent) {
 // a spell is a stat, and gets printed whether or not anyone remembered to add
 // a line for it here.
 const ABILITY_STRUCTURAL = new Set([
-  'name', 'type', 'description', 'icon', 'levels',
+  'name', 'type', 'description', 'icon', 'levels', 'notes',
   'required_level', 'hero_level_required',
   // its own table under the ladder, not a column in it
   'scaling',
