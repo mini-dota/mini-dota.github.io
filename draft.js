@@ -74,6 +74,18 @@ const bothSeated = () => !!(state.seats[1] && state.seats[2]);
 const live = () => online() && ready;
 const myTurn = () => live() && bothSeated() && !!turn() && mine(turn().team);
 const nameOf = p => state.names[p] || `Player ${p + 1}`;
+// Mirror picks: a ban takes the hero from both teams, a pick only from the team
+// that made it, so the other one can still have the same hero -- the map's own
+// rule (two of each hero in a game, one a team).
+const free = (id, at, team, moves) => !moves.slice(0, at).some((m, i) =>
+  m === id && (TURNS[i].act === 'ban' || TURNS[at]?.act === 'ban' || TURNS[i].team === team));
+const legal = moves => moves.length <= TURNS.length
+  && moves.every((id, at) => heroes.has(id) && free(id, at, TURNS[at].team, moves));
+// Whose pool the board shows: your own team's, or that of the team to move when
+// you are drafting both sides or only watching.
+const poolOf = () => solo() || !seated() ? turn()?.team : mine(1) ? 1 : 2;
+const available = id => free(id, state.moves.length, poolOf(), state.moves);
+
 // Until the draft is on anyone with the link may fill the names in; after that
 // only the two who are drafting.
 const canName = () => live() && (seated() || !bothSeated());
@@ -92,8 +104,7 @@ function parse(text) {
   if (!seat(s.seats[1]) || !seat(s.seats[2]) || !Array.isArray(s.moves)) return null;
   if (!Array.isArray(s.names) || s.names.length !== PLAYERS) return null;
   if (!s.names.every(n => typeof n === 'string')) return null;
-  if (s.moves.length > TURNS.length || new Set(s.moves).size !== s.moves.length) return null;
-  if (!s.moves.every(h => heroes.has(h))) return null;
+  if (!legal(s.moves)) return null;
   return { game: s.game, rev: s.rev, by: s.by, seats: { 1: s.seats[1], 2: s.seats[2] },
            names: s.names.map(cleanName), moves: s.moves };
 }
@@ -191,7 +202,7 @@ function rename(p) {
 }
 
 function lockIn() {
-  if (!myTurn() || !chosen || state.moves.includes(chosen)) return;
+  if (!myTurn() || !chosen || !legal([...state.moves, chosen])) return;
   const id = chosen;
   chosen = null;
   change({ moves: [...state.moves, id] });
@@ -339,7 +350,7 @@ function drawTeam(box) {
 function render() {
   if (!$('d-title')) return;
   const t = turn();
-  if (chosen && (!t || state.moves.includes(chosen))) chosen = null;
+  if (chosen && (!t || !available(chosen))) chosen = null;
   const can = myTurn();
 
   $('d-steps').replaceChildren(...ORDER.map((s, i) => {
@@ -370,10 +381,13 @@ function render() {
     b.setAttribute('aria-pressed', b.dataset.role === role);
   });
   document.querySelectorAll('.d-hero').forEach(b => {
-    const at = state.moves.indexOf(b.dataset.id);
+    const by = TURNS.filter((x, i) => state.moves[i] === b.dataset.id);
     const hero = heroes.get(b.dataset.id);
-    b.disabled = at >= 0;
-    b.classList.toggle('banned', at >= 0 && TURNS[at].act === 'ban');
+    b.disabled = !available(b.dataset.id);
+    b.classList.toggle('banned', by.some(x => x.act === 'ban'));
+    // A bar in the team's colour marks who has the hero already.
+    for (const team of [1, 2])
+      b.classList.toggle('by' + team, by.some(x => x.act === 'pick' && x.team === team));
     b.classList.toggle('faded', !!role && !(hero.roles || []).includes(role));
     b.classList.toggle('chosen', b.dataset.id === chosen);
     b.classList.toggle('to-ban', !!t && t.act === 'ban');
