@@ -13,6 +13,7 @@
        i te miejsca, gdzie kolor albo kroj byl wpisany na sztywno. Musi zostac
        ponizej style.css, bo caly dziala na kolejnosci. -->
   <link rel="stylesheet" href="theme-fbg.css?v=44">
+  <link rel="stylesheet" href="draft.css?v=1">
 </head>
 <body>
   <header>
@@ -23,6 +24,7 @@
       <button class="nav-btn" data-tab="mercs">Mercenaries</button>
       <button class="nav-btn" data-tab="structures">Towers &amp; Bases</button>
       <button class="nav-btn" data-tab="campaign-items">Campaign Items</button>
+      <button class="nav-btn" data-tab="draft">Hero Draft</button>
       <!-- Hidden, not deleted: app.js reads TAB_NAMES off these buttons and
            clicks the Builds one by selector after a build is saved, so removing
            them from the markup would throw. style.css hides the pair. -->
@@ -129,6 +131,9 @@
       </div>
       <div id="citem-list"></div>
     </section>
+
+    <!-- HERO DRAFT TAB -- draft.js builds it the first time it is opened. -->
+    <section id="tab-draft" class="tab"></section>
 
     <!-- BUILDS TAB -->
     <section id="tab-builds" class="tab">
@@ -238,5 +243,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js?v=222"></script>
+  <script src="draft.js?v=1"></script>
 </body>
 </html>
