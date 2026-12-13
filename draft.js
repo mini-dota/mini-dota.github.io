@@ -69,6 +69,7 @@ let failed = '';
 const turn = () => TURNS[state.moves.length] || null;
 const mine = team => state.seats[team] === me;
 const seated = () => mine(1) || mine(2);
+const solo = () => mine(1) && mine(2);
 const bothSeated = () => !!(state.seats[1] && state.seats[2]);
 const live = () => online() && ready;
 const myTurn = () => live() && bothSeated() && !!turn() && mine(turn().team);
@@ -179,6 +180,10 @@ function sit(team) {
   change({ seats });
 }
 
+// One person on both sides, until they let a team go again.
+const sitBoth = () => change({ seats: { 1: me, 2: me } });
+const leave = team => change({ seats: { ...state.seats, [team]: null } });
+
 function rename(p) {
   const name = cleanName($('d-name-' + p).value);
   if (!canName() || name === state.names[p]) return render();
@@ -235,6 +240,7 @@ function build() {
     <div class="d-bar">
       <p id="d-note"></p>
       <div class="d-tools">
+        <button type="button" class="d-btn" id="d-solo" hidden>Draft alone</button>
         <button type="button" class="d-btn" id="d-copy">Copy invite link</button>
         <button type="button" class="d-btn" id="d-restart" hidden></button>
         <button type="button" class="d-btn" id="d-swap" hidden>New draft, swap teams</button>
@@ -273,9 +279,10 @@ function build() {
     input.onkeydown = e => { if (e.key === 'Enter') input.blur(); };
   }
   for (const t of [1, 2])
-    document.querySelector(`.d-team[data-team="${t}"] .d-join`).onclick = () => sit(t);
+    document.querySelector(`.d-team[data-team="${t}"] .d-join`).onclick = () => solo() ? leave(t) : sit(t);
 
   $('d-lock').onclick = lockIn;
+  $('d-solo').onclick = sitBoth;
   $('d-swap').onclick = () => newDraft(true);
   $('d-restart').onclick = () => {
     if (turn() && !restartArmed) {
@@ -304,8 +311,8 @@ function drawTeam(box) {
 
   // An empty seat, or one whose player has gone, can be taken.
   const join = box.querySelector('.d-join');
-  join.hidden = !live() || here || (!!holder && seated());
-  join.textContent = holder ? 'Take this seat' : seated() ? 'Switch to this team' : 'Join';
+  join.hidden = !live() || (!solo() && (here || (!!holder && seated())));
+  join.textContent = solo() ? 'Free this team' : holder ? 'Take this seat' : seated() ? 'Switch to this team' : 'Join';
 
   box.querySelectorAll('.d-slot').forEach(slot => {
     const i = +slot.dataset.turn;
@@ -350,7 +357,7 @@ function render() {
   $('d-title').className = live() && t && bothSeated() ? `t${t.team}` : '';
 
   $('d-note').textContent = failed || (!live() ? ''
-    : !bothSeated() ? (seated() ? 'Waiting for your opponent. Send them the invite link.'
+    : !bothSeated() ? (seated() ? 'Waiting for your opponent. Send them the invite link, or draft alone.'
         : 'Fill in the nicknames and join a team. One person drafts for each team.')
     : !t ? '' : can ? `Your turn. Choose a hero to ${t.act}.`
     : seated() ? `Waiting for ${nameOf(t.p)}.` : 'You are watching this draft.');
@@ -377,6 +384,10 @@ function render() {
   lock.disabled = !can || !chosen;
   lock.classList.toggle('ban', !!t && t.act === 'ban');
   lock.textContent = t && t.act === 'ban' ? 'Ban' : 'Accept';
+
+  // Only while no one else is sitting at the table.
+  $('d-solo').hidden = !live() || solo()
+    || [1, 2].some(x => state.seats[x] && !mine(x) && present(state.seats[x]));
 
   const restart = $('d-restart');
   restart.hidden = !seated() || !live() || !state.moves.length;
