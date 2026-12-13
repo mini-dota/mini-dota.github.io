@@ -21,9 +21,13 @@ const ORDER = [
   { team: 1, act: 'pick', n: 2 },
   { team: 2, act: 'pick', n: 1 },
 ];
-// The same order, one entry per hero.
-const TURNS = ORDER.flatMap((s, of) =>
-  Array.from({ length: s.n }, (_, i) => ({ ...s, of, i })));
+// Three players a team, 0-2 and 3-5. The first of each is its captain, who
+// bans; the picks then go down the team in order.
+const PLAYERS = 6;
+const picked = { 1: 0, 2: 0 };
+// The same order, one entry per hero, each with the player `p` it belongs to.
+const TURNS = ORDER.flatMap((s, of) => Array.from({ length: s.n }, () =>
+  ({ ...s, of, p: (s.team - 1) * 3 + (s.act === 'pick' ? picked[s.team]++ : 0) })));
 
 // The selector's category buttons, in the order the map adds them.
 const ROLES = ['Carry', 'Tank', 'Support', 'Stun', 'Jungler', 'Summoner', 'Pusher', 'Mage'];
@@ -54,7 +58,7 @@ const cleanName = v => String(v).replace(/\s+/g, ' ').trim().slice(0, NAME_MAX);
 // Every change raises rev, a new draft raises game, and the higher of two
 // boards always wins; `by` only breaks a tie, the same way on both sides.
 let state = { game: 1, rev: 0, by: '', seats: { 1: null, 2: null },
-              names: { 1: '', 2: '' }, moves: [] };
+              names: Array(PLAYERS).fill(''), moves: [] };
 let want = new Set();     // seats this tab believes it holds
 let chosen = null;        // hero clicked but not locked in yet
 let role = null;          // category filter
@@ -68,7 +72,10 @@ const seated = () => mine(1) || mine(2);
 const bothSeated = () => !!(state.seats[1] && state.seats[2]);
 const live = () => online() && ready;
 const myTurn = () => live() && bothSeated() && !!turn() && mine(turn().team);
-const nameOf = team => state.names[team] || `Player ${team}`;
+const nameOf = p => state.names[p] || `Player ${p + 1}`;
+// Until the draft is on anyone with the link may fill the names in; after that
+// only the two who are drafting.
+const canName = () => live() && (seated() || !bothSeated());
 
 const newer = (a, b) =>
   (a.game - b.game) || (a.rev - b.rev) || (a.by < b.by ? -1 : a.by > b.by ? 1 : 0);
@@ -80,13 +87,14 @@ function parse(text) {
   const id = v => typeof v === 'string' && /^[a-z0-9]{10}$/.test(v);
   const seat = v => v === null || id(v);
   const count = v => Number.isInteger(v) && v >= 0 && v < 1e6;
-  if (!s || !count(s.game) || !count(s.rev) || !id(s.by) || !s.seats || !s.names) return null;
+  if (!s || !count(s.game) || !count(s.rev) || !id(s.by) || !s.seats) return null;
   if (!seat(s.seats[1]) || !seat(s.seats[2]) || !Array.isArray(s.moves)) return null;
-  if (typeof s.names[1] !== 'string' || typeof s.names[2] !== 'string') return null;
+  if (!Array.isArray(s.names) || s.names.length !== PLAYERS) return null;
+  if (!s.names.every(n => typeof n === 'string')) return null;
   if (s.moves.length > TURNS.length || new Set(s.moves).size !== s.moves.length) return null;
   if (!s.moves.every(h => heroes.has(h))) return null;
   return { game: s.game, rev: s.rev, by: s.by, seats: { 1: s.seats[1], 2: s.seats[2] },
-           names: { 1: cleanName(s.names[1]), 2: cleanName(s.names[2]) }, moves: s.moves };
+           names: s.names.map(cleanName), moves: s.moves };
 }
 
 function change(patch) {
@@ -110,9 +118,9 @@ function receive(text, relay) {
   // down again, unless the seat has really gone to somebody else.
   const lost = sameGame ? [...want].filter(t => state.seats[t] === null) : [];
   if (lost.length) {
-    const seats = { ...state.seats }, names = { ...state.names };
-    lost.forEach(t => { seats[t] = me; names[t] = before.names[t]; });
-    return change({ seats, names });
+    const seats = { ...state.seats };
+    lost.forEach(t => { seats[t] = me; });
+    return change({ seats, names: state.names.map((n, p) => n || before.names[p]) });
   }
   want = new Set([1, 2].filter(mine));
   render();
@@ -120,7 +128,7 @@ function receive(text, relay) {
 
 // ─── RELAYS ────────────────────────────────────────────────────────────────────
 let relays = [];
-const base = () => `mini-dota-draft/v1/${room}`;
+const base = () => `mini-dota-draft/v2/${room}`;
 const online = () => relays.some(r => r.up);
 const present = id => relays.some(r => r.up && [...r.here].some(t => t.split('/')[4] === id));
 
@@ -167,22 +175,14 @@ function connect() {
 function sit(team) {
   const other = team === 1 ? 2 : 1;
   const seats = { ...state.seats, [team]: me };
-  const names = { ...state.names, [team]: cleanName($('d-name-' + team).value) };
-  if (mine(other)) {                      // changing sides frees the old one
-    seats[other] = null;
-    names[team] = names[team] || names[other];
-    names[other] = '';
-  }
-  if (names[team]) store(() => localStorage, 'md-draft-name', names[team]);
-  change({ seats, names });
+  if (mine(other)) seats[other] = null;   // changing sides frees the old one
+  change({ seats });
 }
 
-function rename(team) {
-  if (!mine(team) || !live()) return;
-  const name = cleanName($('d-name-' + team).value);
-  if (name === state.names[team]) return;
-  store(() => localStorage, 'md-draft-name', name);
-  change({ names: { ...state.names, [team]: name } });
+function rename(p) {
+  const name = cleanName($('d-name-' + p).value);
+  if (!canName() || name === state.names[p]) return render();
+  change({ names: state.names.map((n, i) => i === p ? name : n) });
 }
 
 function lockIn() {
@@ -193,11 +193,12 @@ function lockIn() {
 }
 
 function newDraft(swap) {
-  const flip = p => swap ? { 1: p[2], 2: p[1] } : { ...p };
   restartArmed = false;
   chosen = null;
   state = { ...state, game: state.game + 1, rev: 0 };
-  change({ moves: [], seats: flip(state.seats), names: flip(state.names) });
+  const { seats, names } = state;
+  change(swap ? { moves: [], seats: { 1: seats[2], 2: seats[1] }, names: [...names.slice(3), ...names.slice(0, 3)] }
+    : { moves: [] });
 }
 
 // ─── DRAWING ───────────────────────────────────────────────────────────────────
@@ -218,10 +219,15 @@ function icon(hero) {
 const teamMarkup = t => `
   <section class="d-team" data-team="${t}" aria-label="Team ${t}">
     <div class="d-team-head"><span>Team ${t}</span><span class="d-who"></span></div>
-    <input class="d-name" id="d-name-${t}" type="text" maxlength="${NAME_MAX}" placeholder="Player ${t}"
-           aria-label="Nickname of player ${t}" autocomplete="off" spellcheck="false">
     <button type="button" class="d-btn d-join"></button>
-    <div class="d-slots"></div>
+    <div class="d-slots">${TURNS.map((s, i) => s.team !== t ? '' : `
+      <div class="d-slot ${s.act}" data-turn="${i}">
+        <span class="d-face"></span>
+        <span class="d-words">${s.act === 'ban' ? '<small>Ban</small>' : `
+          <input class="d-name" id="d-name-${s.p}" type="text" maxlength="${NAME_MAX}" placeholder="Player ${s.p + 1}"
+                 aria-label="Nickname of player ${s.p + 1}" autocomplete="off" spellcheck="false">`}
+          <span class="d-what"></span></span>
+      </div>`).join('')}</div>
   </section>`;
 
 function build() {
@@ -261,17 +267,13 @@ function build() {
   document.querySelectorAll('.d-role').forEach(b => {
     b.onclick = () => { role = role === b.dataset.role ? null : b.dataset.role; render(); };
   });
-  for (const t of [1, 2]) {
-    const input = $('d-name-' + t);
-    input.value = store(() => localStorage, 'md-draft-name') || '';
-    input.onchange = () => rename(t);
-    input.onkeydown = e => {
-      if (e.key !== 'Enter') return;
-      if (!state.seats[t] && live()) sit(t);
-      input.blur();
-    };
-    document.querySelector(`.d-team[data-team="${t}"] .d-join`).onclick = () => sit(t);
+  for (let p = 0; p < PLAYERS; p++) {
+    const input = $('d-name-' + p);
+    input.onchange = () => rename(p);
+    input.onkeydown = e => { if (e.key === 'Enter') input.blur(); };
   }
+  for (const t of [1, 2])
+    document.querySelector(`.d-team[data-team="${t}"] .d-join`).onclick = () => sit(t);
 
   $('d-lock').onclick = lockIn;
   $('d-swap').onclick = () => newDraft(true);
@@ -300,32 +302,31 @@ function drawTeam(box) {
   box.querySelector('.d-who').textContent =
     !holder ? '' : holder === me ? 'You' : here ? 'Online' : 'Offline';
 
-  // The field is yours to type in while the seat is free or your own. Text
-  // being typed is never overwritten.
-  const input = box.querySelector('.d-name');
-  input.disabled = !!holder && holder !== me;
-  if (holder && document.activeElement !== input) input.value = state.names[team];
-  if (!holder && seated()) input.value = '';
-
   // An empty seat, or one whose player has gone, can be taken.
   const join = box.querySelector('.d-join');
   join.hidden = !live() || here || (!!holder && seated());
   join.textContent = holder ? 'Take this seat' : seated() ? 'Switch to this team' : 'Join';
 
-  box.querySelector('.d-slots').replaceChildren(...TURNS.flatMap((s, i) => {
-    if (s.team !== team) return [];
+  box.querySelectorAll('.d-slot').forEach(slot => {
+    const i = +slot.dataset.turn;
     const now = i === state.moves.length && bothSeated();
     // The hero you have clicked stands in your slot, faded, until you accept --
     // the way the map's own team view shows a selection.
     const hero = heroes.get(state.moves[i] || (now && myTurn() ? chosen : null));
-    const slot = el('div', `d-slot ${s.act}` + (now ? ' now' : '') + (state.moves[i] ? ' set' : ''));
-    const face = el('span', 'd-face');
-    if (hero) face.append(icon(hero));
-    const words = el('span', 'd-words');
-    words.append(el('small', '', s.act === 'ban' ? 'Ban' : 'Pick'), el('span', '', hero ? hero.name : ''));
-    slot.append(face, words);
-    return [slot];
-  }));
+    slot.classList.toggle('now', now);
+    slot.classList.toggle('set', !!state.moves[i]);
+    slot.querySelector('.d-what').textContent = hero ? hero.name : '';
+    const face = slot.querySelector('.d-face');
+    if (face.dataset.hero !== (hero ? hero.id : '')) {
+      face.dataset.hero = hero ? hero.id : '';
+      face.replaceChildren(...(hero ? [icon(hero)] : []));
+    }
+    // Text being typed is never overwritten.
+    const input = slot.querySelector('.d-name');
+    if (!input) return;
+    input.readOnly = !canName();
+    if (document.activeElement !== input) input.value = state.names[TURNS[i].p];
+  });
 }
 
 function render() {
@@ -338,21 +339,21 @@ function render() {
     const li = el('li', `t${s.team}`);
     if (!t || i < t.of) li.classList.add('done');
     else if (i === t.of && bothSeated()) { li.classList.add('now'); li.setAttribute('aria-current', 'step'); }
-    li.append(el('b', '', nameOf(s.team)), ` ${s.act}`, s.n > 1 ? ` ×${s.n}` : '');
+    li.append(el('b', '', TURNS.filter(x => x.of === i).map(x => nameOf(x.p)).join(', ')), ` ${s.act}`);
     return li;
   }));
 
   // The box's title line says whose move it is: "Franco pick".
   const title = failed ? 'No connection' : !live() ? (state.rev ? 'Reconnecting…' : 'Connecting…')
-    : !t ? 'Draft complete' : !bothSeated() ? 'Hero Selection' : `${nameOf(t.team)} ${t.act}`;
+    : !t ? 'Draft complete' : !bothSeated() ? 'Hero Selection' : `${nameOf(t.p)} ${t.act}`;
   if ($('d-title').textContent !== title) $('d-title').textContent = title;
   $('d-title').className = live() && t && bothSeated() ? `t${t.team}` : '';
 
   $('d-note').textContent = failed || (!live() ? ''
     : !bothSeated() ? (seated() ? 'Waiting for your opponent. Send them the invite link.'
-        : 'Type a nickname and join a team. The draft starts when both teams have a player.')
+        : 'Fill in the nicknames and join a team. One person drafts for each team.')
     : !t ? '' : can ? `Your turn. Choose a hero to ${t.act}.`
-    : seated() ? `Waiting for ${nameOf(t.team)}.` : 'You are watching this draft.');
+    : seated() ? `Waiting for ${nameOf(t.p)}.` : 'You are watching this draft.');
   $('d-note').classList.toggle('yours', can);
 
   document.querySelectorAll('.d-team').forEach(drawTeam);
