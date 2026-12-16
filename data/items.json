@@ -54,6 +54,7 @@
       "stats": {
         "duration": 10,
         "aoe": 600,
+        "active_cooldown": 60,
         "charges": 1
       },
       "notes": "",
@@ -96,6 +97,7 @@
       "stats": {
         "instant_hp": 500,
         "hp_regen": 1,
+        "active_cooldown": 40,
         "charges": 1
       },
       "preview_note": "+1 HP Regeneration",
@@ -118,6 +120,7 @@
       "stats": {
         "instant_mana": 250,
         "mana_regen_pct": 25,
+        "active_cooldown": 40,
         "charges": 1
       },
       "preview_note": "+25% Mana Regeneration",
@@ -224,6 +227,7 @@
       "stats": {
         "cyclone_duration": 5,
         "range": 600,
+        "active_cooldown": 60,
         "charges": 1
       },
       "notes": "",
