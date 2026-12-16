@@ -3,12 +3,27 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mini-Dota WC3 — Build Database</title>
+  <title>Mini-Dota WC3: heroes, items and towers</title>
+  <meta name="description" content="Every hero, spell, item, mercenary and tower in the Mini Dota Reforged map for Warcraft III.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://mini-dota.github.io/">
+  <!-- What a chat shows for a pasted link. Crawlers run no scripts, so this is
+       the same for every tab; og:image must be a full address. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mini-Dota WC3">
+  <meta property="og:url" content="https://mini-dota.github.io/">
+  <meta property="og:title" content="Mini-Dota WC3: heroes, items and towers">
+  <meta property="og:description" content="Every hero, spell, item, mercenary and tower in the Mini Dota Reforged map for Warcraft III.">
+  <meta property="og:image" content="https://mini-dota.github.io/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mini-Dota WC3: hero icons on the Mini Dota map">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,500..700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Khand:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=211">
+  <link rel="stylesheet" href="style.css?v=227">
   <!-- Motyw First Blood Gaming. Nakladka na style.css: nadpisuje tokeny z :root
        i te miejsca, gdzie kolor albo kroj byl wpisany na sztywno. Musi zostac
        ponizej style.css, bo caly dziala na kolejnosci. -->
@@ -22,20 +37,36 @@
       <button class="nav-btn" data-tab="items">Items</button>
       <button class="nav-btn" data-tab="mercs">Mercenaries</button>
       <button class="nav-btn" data-tab="structures">Towers &amp; Bases</button>
+      <!-- Hidden for now: style.css, and CAMPAIGN_HIDDEN in app.js for the search. -->
       <button class="nav-btn" data-tab="campaign-items">Campaign Items</button>
+      <!-- Not finished: style.css keeps it out of the menu; it still opens at #damage-calc. -->
+      <button class="nav-btn" data-tab="damage-calc">Damage Calc</button>
       <!-- Hidden, not deleted: app.js reads TAB_NAMES off these buttons and
            clicks the Builds one by selector after a build is saved, so removing
            them from the markup would throw. style.css hides the pair. -->
       <button class="nav-btn" data-tab="builds">Builds</button>
       <button class="nav-btn" data-tab="build-creator">Create Build</button>
     </nav>
+    <!-- One search for the whole database; app.js (SEARCH EVERYTHING) runs it.
+         Below 1166px the field folds into the magnifier button. -->
+    <div class="find" role="search">
+      <button type="button" class="find-toggle" aria-label="Search everything"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 14 14"/></svg></button>
+      <div class="find-field">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 14 14"/></svg>
+        <input type="text" id="find-input" role="combobox" aria-expanded="false" aria-controls="find-list"
+               aria-autocomplete="list" aria-label="Search everything" autocomplete="off" spellcheck="false"
+               placeholder="Search heroes, spells, items">
+        <kbd class="find-key" aria-hidden="true">/</kbd>
+      </div>
+      <div class="find-pop" hidden><div id="find-list" role="listbox" aria-label="Search results"></div></div>
+    </div>
   </header>
 
   <main>
     <!-- HEROES TAB -->
     <section id="tab-heroes" class="tab active">
       <div class="search-bar">
-        <input type="text" id="hero-search" placeholder="Search heroes...">
+        <input type="text" id="hero-search" placeholder="Search..." aria-label="Search heroes">
         <select id="hero-filter-stat">
           <option value="">All Stats</option>
           <option value="STR">Strength</option>
@@ -52,27 +83,16 @@
     <!-- ITEMS TAB -->
     <section id="tab-items" class="tab">
       <div class="search-bar">
-        <input type="text" id="item-search" placeholder="Search items...">
-        <select id="item-filter-cat">
-          <option value="">All Shops</option>
-          <option value="Consumable">Consumables</option>
-          <option value="Special">Special</option>
-          <option value="Upgradable">Upgradable</option>
-          <option value="Orb">Orbs</option>
-          <option value="Advanced">Advanced</option>
-          <option value="Black Market">Black Market</option>
-          <option value="Goblin Laboratory">Goblin Laboratory</option>
-          <option value="Summon">Summons</option>
-          <option value="Library">Library</option>
-        </select>
+        <input type="text" id="item-search" placeholder="Search..." aria-label="Search items">
       </div>
+      <!-- No shop dropdown: app.js puts the shop bar between this and the list. -->
       <div id="item-list"></div>
     </section>
 
     <!-- MERCENARIES TAB -->
     <section id="tab-mercs" class="tab">
       <div class="search-bar">
-        <input type="text" id="merc-search" placeholder="Search mercenaries...">
+        <input type="text" id="merc-search" placeholder="Search..." aria-label="Search mercenaries">
       </div>
       <div id="merc-list"></div>
     </section>
@@ -80,7 +100,7 @@
     <!-- TOWERS & BASES TAB -->
     <section id="tab-structures" class="tab">
       <div class="search-bar">
-        <input type="text" id="structure-search" placeholder="Search towers and bases...">
+        <input type="text" id="structure-search" placeholder="Search..." aria-label="Search towers and bases">
         <select id="structure-filter-team">
           <option value="">Both Teams</option>
           <option value="Human">Human</option>
@@ -96,7 +116,7 @@
          rarity as a second filter, since that is how the campaign sorts them. -->
     <section id="tab-campaign-items" class="tab">
       <div class="search-bar">
-        <input type="text" id="citem-search" placeholder="Search campaign items...">
+        <input type="text" id="citem-search" placeholder="Search..." aria-label="Search campaign items">
         <!-- Slot and rarity are the same question -- "which kind of item" --
              so they share one dropdown, each under its own heading. -->
         <select id="citem-filter-tag">
@@ -130,10 +150,14 @@
       <div id="citem-list"></div>
     </section>
 
+    <!-- DAMAGE CALCULATOR TAB -- a prototype; app.js builds it into #dc-root
+         once the data has loaded. -->
+    <section id="tab-damage-calc" class="tab"><div id="dc-root" class="dc"></div></section>
+
     <!-- BUILDS TAB -->
     <section id="tab-builds" class="tab">
       <div class="search-bar">
-        <input type="text" id="build-search" placeholder="Search builds...">
+        <input type="text" id="build-search" placeholder="Search..." aria-label="Search builds">
       </div>
       <div id="build-list" class="card-grid"></div>
     </section>
@@ -236,7 +260,8 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=222"></script>
+  <!-- The Supabase client is not loaded here: app.js fetches it the first time a
+       builds tab is opened. -->
+  <script src="app.js?v=237"></script>
 </body>
 </html>

@@ -145,7 +145,7 @@
         "illusion_duration": 60,
         "charges": 1
       },
-      "notes": "Illusions show the lifesteal effect of Mask of Death and Killmaim without gaining it.",
+      "notes": "",
       "icon": "icons/wandofillusion.png",
       "icon_index": null,
       "icon_cols": 4,
@@ -1024,6 +1024,46 @@
       "cost_lumber": 0
     },
     {
+      "id": "claws_of_attack_12",
+      "name": "Claws of Attack +12",
+      "category": "Creep Drop",
+      "cost": 700,
+      "upgrade_tiers": 4,
+      "effect_type": "passive",
+      "description": "+12 Damage",
+      "stats": {
+        "bonus_dmg": 12
+      },
+      "notes": "Not sold in any shop: drops from creep camps. Stacks like the shop claws.",
+      "icon": "icons/clawsofattack.png",
+      "icon_index": null,
+      "icon_cols": 4,
+      "icon_rows": 3,
+      "raw_code": "ratc",
+      "cost_lumber": 0,
+      "drop_only": true
+    },
+    {
+      "id": "claws_of_attack_9",
+      "name": "Claws of Attack +9",
+      "category": "Creep Drop",
+      "cost": 450,
+      "upgrade_tiers": 4,
+      "effect_type": "passive",
+      "description": "+9 Damage",
+      "stats": {
+        "bonus_dmg": 9
+      },
+      "notes": "Not sold in any shop: drops from creep camps. Stacks like the shop claws.",
+      "icon": "icons/clawsofattack.png",
+      "icon_index": null,
+      "icon_cols": 4,
+      "icon_rows": 3,
+      "raw_code": "rat9",
+      "cost_lumber": 0,
+      "drop_only": true
+    },
+    {
       "id": "crown_of_the_deathlord",
       "name": "Crown of the Deathlord 125",
       "category": "Upgradable 2",
@@ -1254,7 +1294,7 @@
         "splash_pct": 30,
         "splash_aoe": 250
       },
-      "notes": "",
+      "notes": "Heal Reduction also cuts lifesteal: on the affected hero, Mask of Death drops from 35% to 22.75% and Killmaim from 50% to 32.5%.",
       "icon": "icons/orboffire.png",
       "icon_index": null,
       "icon_cols": 4,
@@ -1458,7 +1498,7 @@
         "splash_aoe": 250,
         "attack_speed_pct": 20
       },
-      "notes": "Orb effects do not stack. Unique - does not stack with other Unique effects. Illusions do not benefit from it.",
+      "notes": "Orb effects do not stack. Unique - does not stack with other Unique effects. Illusions do not benefit from it. Heal Reduction also cuts lifesteal: on the affected hero, Mask of Death drops from 35% to 15.75% and Killmaim from 50% to 22.5%.",
       "icon_cols": 4,
       "icon_rows": 3,
       "raw_code": "frhg",

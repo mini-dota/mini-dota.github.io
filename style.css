@@ -78,8 +78,14 @@
 /* The header is sticky, so anything the page scrolls to by itself -- a #hash
    landing, the detail panel calling scrollIntoView -- would otherwise come to
    rest with its top slice underneath the bar. This reserves the bar's height
-   plus a little air as the real top of the scrollport. */
-html { scroll-padding-top: calc(var(--header-h) + 15px); }
+   plus a little air as the real top of the scrollport. On Items and Campaign
+   Items the shop bar rides under the header too, and app.js keeps --jump-h at
+   its height there (0 everywhere else). */
+html { scroll-padding-top: calc(var(--header-h) + 15px + var(--jump-h, 0px)); }
+/* Not while typing in the header's own search: that field lies inside the
+   padding, so the browser takes it for covered and scrolls the page to the top
+   on every letter. */
+html:has(.find-field:focus-within) { scroll-padding-top: 0; }
 
 body {
   background: var(--bg);
@@ -173,6 +179,8 @@ nav { display: flex; gap: 0; flex-wrap: wrap; }
 /* Builds and Create Build are hidden here rather than cut from the markup --
    see the note in index.html. display:none keeps them out of the bar and out of
    the tab order while leaving the elements for app.js to find. */
+.nav-btn[data-tab="campaign-items"],
+.nav-btn[data-tab="damage-calc"],
 .nav-btn[data-tab="builds"],
 .nav-btn[data-tab="build-creator"] { display: none; }
 
@@ -180,7 +188,7 @@ nav { display: flex; gap: 0; flex-wrap: wrap; }
 .nav-btn.active { color: var(--gold); border-bottom-color: var(--gold); }
 .nav-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: -4px; }
 
-main { padding: 24px 20px 64px; max-width: 1440px; margin: 0 auto; }
+main { padding: 24px 20px 24px; max-width: 1440px; margin: 0 auto; }
 
 .tab { display: none; }
 .tab.active { display: block; }
@@ -341,6 +349,7 @@ main { padding: 24px 20px 64px; max-width: 1440px; margin: 0 auto; }
 .tag-Orb { background: rgba(128,64,200,0.2); color: var(--orb); border: 1px solid var(--orb); }
 .tag-Upgradable-1, .tag-Upgradable-2 { background: rgba(200,96,32,0.2); color: var(--upgradable); border: 1px solid var(--upgradable); }
 .tag-Special { background: rgba(32,160,160,0.2); color: var(--special); border: 1px solid var(--special); }
+.tag-Creep-Drop { background: rgba(120,160,60,0.2); color: #9fd25a; border: 1px solid #9fd25a; }
 .tag-Advanced { background: rgba(120,60,200,0.2); color: #a078e0; border: 1px solid #a078e0; }
 .tag-Consumable { background: rgba(60,160,60,0.2); color: var(--positive); border: 1px solid var(--positive); }
 .tag-Black-Market { background: rgba(200,80,20,0.2); color: var(--endgame); border: 1px solid var(--endgame); }
@@ -845,20 +854,61 @@ img.item-card-icon, img.item-detail-icon { display: block; object-fit: contain; 
 .ability-desc { font-size: 13.5px; color: var(--text-soft); margin-bottom: 8px; line-height: 1.55; white-space: pre-line; }
 .ability-req { font-size: 11px; color: #c06020; }
 
-/* Fixed layout, not auto: at width 100% the browser hands the leftover space
-   out in proportion to how long each column's text is, so the one column with
-   a wordy header ("Damage to Undead") swallows a third of the table and opens
-   a gap between its number and the next column. Fixed gives every stat the
-   same width regardless of its label, and the rank column -- which never holds
-   more than "Level 6" -- is pinned narrow so it does not take a stat's share. */
+/* Every heading on one line wherever the row has room for it. A fixed layout
+   gave every stat the same width and wrapped a long heading ("Stun Duration vs
+   Heroes") onto two or three lines; plain auto layout hands the leftover space
+   out in proportion to each column's text, so one wordy heading swallows a
+   third of the table. So each stat column asks for an equal share (app.js sets
+   --lv-col on the table), headings do not wrap, and the browser widens only a
+   column whose heading needs it, taking the difference from the rest. The rank
+   column takes what "Level 6" needs. fitLevels() in app.js falls back to
+   .lv-tight and then .lv-wrap where a table still does not fit. */
 .levels-table {
   width: 100%;
-  table-layout: fixed;
   border-collapse: collapse;
   font-size: 12px;
   margin-top: 8px;
 }
-.levels-table th:first-child, .levels-table td:first-child { width: 108px; }
+/* A summon with fifteen stats can be wider than a narrow sheet even with its
+   headings wrapped. It scrolls inside its own card rather than running out of
+   it, as every spell table already did on a phone. */
+.levels-table-wrap { overflow-x: auto; }
+/* Values a crowded table gave up because they never change (app.js: crowded). */
+.lv-same {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 26px;
+  margin-top: 14px;
+  padding: 9px 12px;
+  background: var(--bg3);
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.lv-same + .lv-same { margin-top: 2px; }
+.lv-same-h { color: var(--text-soft); font-weight: 600; }
+.lv-same b { color: var(--text); font-weight: 500; margin-left: 4px; }
+.levels-table-wrap > .levels-table th,
+.levels-table-wrap > .levels-table td { white-space: nowrap; }
+.levels-table-wrap > .levels-table th:not(.lv-rank):not(.lv-group) { width: var(--lv-col); }
+/* A summon's stats under the summon's name, said once (app.js: levelsHead).
+   The rule under the name stops short of the column edges, so two groups side
+   by side -- Fire, Storm, Earth -- read as three. */
+.levels-table th.lv-group {
+  padding-bottom: 8px;
+  border-bottom: 0;
+  color: var(--text-soft);
+  /* A shade brighter than the rule under the whole header, so it reads as
+     the bracket over its own columns. */
+  --lv-rule: color-mix(in srgb, var(--text-dim) 70%, transparent);
+  background: linear-gradient(var(--lv-rule), var(--lv-rule)) no-repeat left 8px bottom 3px / calc(100% - 16px) 1px;
+}
+/* Closer spacing first, wrapping only after that. */
+.levels-table.lv-tight th { letter-spacing: 0.02em; padding-left: 6px; padding-right: 6px; }
+.levels-table.lv-tight td { padding-left: 6px; padding-right: 6px; }
+.levels-table.lv-tight td.lv-cell::after { left: 6px; width: calc(var(--fill) * (100% - 12px)); }
+.levels-table.lv-tight th.lv-group { background-position: left 6px bottom 3px; background-size: calc(100% - 12px) 1px; }
+.levels-table-wrap > .levels-table.lv-wrap :is(th, td:not(:first-child)) { white-space: normal; }
+.levels-table-wrap > .levels-table.lv-wrap th:not(.lv-rank):not(.lv-group) { width: auto; }
 .levels-table th {
   background: transparent;
   color: var(--text-dim);
@@ -1419,6 +1469,26 @@ img.item-card-icon, img.item-detail-icon { display: block; object-fit: contain; 
 }
 
 /* RESPONSIVE */
+/* The wordmark, six tabs and the folded search button need 975px of header at
+   full tab spacing, and between that and the phone layout the sixth tab used
+   to wrap onto a second row inside the 50px header. Half the side padding and
+   a narrower gap close the row up to 862px. The range runs to 1005px because
+   the media query counts the page scrollbar and the header does not: 6px in
+   Chrome, up to 17px in Firefox on Windows, and some slack. Below 880px even
+   the closed-up row can run short, so there it scrolls sideways and fades at
+   the edge the way the phone layout does. */
+@media (min-width: 821px) and (max-width: 1005px) {
+  header { gap: 20px; }
+  nav { flex-wrap: nowrap; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  nav::-webkit-scrollbar { display: none; }
+  .nav-btn { padding-left: 8px; padding-right: 8px; }
+}
+@media (min-width: 821px) and (max-width: 879px) {
+  nav {
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 34px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 34px), transparent);
+  }
+}
 @media (max-width: 820px) {
   /* The tabs used to wrap onto a second and third row, and since the header is
      sticky that cost a fifth of a phone screen on every scroll. One row that
@@ -1492,9 +1562,7 @@ img.item-card-icon, img.item-detail-icon { display: block; object-fit: contain; 
      its width and the panel scrolls it, which is the one place on the site
      where sideways scrolling is the honest answer -- the alternative is
      stacking a comparison table into a list and destroying the comparison. */
-  .levels-table-wrap { overflow-x: auto; }
   .levels-table { min-width: 560px; }
-  .levels-table th:first-child, .levels-table td:first-child { width: 78px; }
   /* The name claims the row so the type chip drops under it instead of being
      pushed off the edge. On a wide screen it fits, and letting the name grow
      there only shoved the chip against the far margin, a long way from the
@@ -1540,3 +1608,969 @@ img.item-card-icon, img.item-detail-icon { display: block; object-fit: contain; 
 .merc-group-count.structure-group-count::after { content: ' types'; }
 /* Campaign items are drops and rewards, not a shop's stock. */
 .merc-group-count.campaign-group-count::after { content: ' items'; }
+
+/* ─── DAMAGE CALCULATOR ───────────────────────────────────────────────────────
+   A prototype tab. The inputs fill the left column; the results panel sits on
+   the right and stays in view while they scroll. Its first block copies the
+   game's own hero panel: black box, white base damage, green bonus. Sizes are
+   scoped under .dc where a shared class (.ability-icon, .hero-portrait) would
+   otherwise bring its own 64px with it. */
+.dc { display: flex; flex-direction: column; gap: 16px; }
+.dc-intro { display: flex; flex-direction: column; gap: 6px; }
+.dc-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--gold-light);
+}
+.dc-proto {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  color: var(--gold);
+  border: 1px solid var(--gold);
+  padding: 2px 6px;
+}
+.dc-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 420px;
+  gap: 20px;
+  align-items: start;
+}
+.dc-inputs { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.dc-grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.dc-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  padding: 14px 16px 16px;
+  min-width: 0;
+}
+.dc-h {
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+  margin-bottom: 12px;
+}
+.dc-h .dc-dim { margin-left: 6px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+.dc-sub-h {
+  font-family: var(--display);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin: 16px 0 8px;
+}
+.dc-dim { color: var(--text-dim); font-size: 12px; }
+.dc-hint { color: var(--text-dim); font-size: 12.5px; line-height: 1.5; margin-bottom: 10px; }
+.dc-intro .dc-hint { margin-bottom: 0; max-width: 760px; }
+
+.dc-select, .dc-num {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  padding: 6px 8px;
+}
+.dc-select { cursor: pointer; }
+.dc-select:focus, .dc-num:focus { outline: none; border-color: var(--gold); }
+.dc-select:disabled { cursor: default; opacity: 0.55; }
+
+/* Hero */
+.dc-hero-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.dc .dc-portrait { width: 48px; height: 48px; background-size: 48px 48px; }
+.dc-hero-select { flex: 1; max-width: 320px; font-size: 14px; }
+.dc-level-row { margin-bottom: 0; }
+
+/* Inventory: the build creator's slots, with a ring on the one being filled
+   and a hatch over an orb effect that is not the working one. */
+.dc-slots { margin-bottom: 0; }
+/* Each slot carries, under it, the DPS its item adds. */
+.dc-slot-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 64px; }
+.dc-slot-dps {
+  min-height: 15px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 15px;
+  white-space: nowrap;
+  color: var(--vital);
+  font-variant-numeric: tabular-nums;
+}
+.dc-slot-dps.zero, .dc-slot-dps.off { color: var(--text-dim); font-weight: 600; }
+.dc-slot-dps.neg { color: #ff4d4d; }
+/* ...and under that, what the DPS costs: DPS per 100 gold. */
+.dc-slot-eff {
+  min-height: 15px;
+  margin-top: -4px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 15px;
+  white-space: nowrap;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+.dc-slot-eff.off { color: var(--text-dim); font-weight: 600; }
+.dc-slot-eff.neg { color: #ff4d4d; }
+.dc-slot .remove-item { z-index: 3; }
+.dc-slot:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.dc-slot.dc-slot-picking {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px var(--gold), 0 0 12px rgba(255, 204, 0, 0.35);
+}
+.dc-slot.dc-slot-ignored::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: repeating-linear-gradient(135deg,
+    rgba(0, 0, 0, 0.6) 0 6px, rgba(0, 0, 0, 0.25) 6px 12px);
+}
+/* A slot switched off keeps its item but draws it like the game's DISBTN
+   icon: grey and dark. The overlay filters the slot's own background, so the
+   tier badge and the × above it keep their colour. */
+.dc-slot.dc-slot-off::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: inherit;
+  -webkit-backdrop-filter: grayscale(1) brightness(0.45);
+  backdrop-filter: grayscale(1) brightness(0.45);
+}
+.dc-slot.dc-slot-off:not(.has-icon) { color: var(--text-dim); }
+.dc-slot.dc-slot-off .slot-stack-badge { background: rgba(150, 150, 150, 0.92); }
+.dc-picker-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.dc-picker-bar input[type="text"] { flex: 1 1 auto; width: auto; min-width: 0; margin-bottom: 0; }
+.dc-picker-bar input[type="checkbox"] { width: 15px; height: 15px; margin: 0; padding: 0; }
+.dc-picker .item-picker-list { max-height: 280px; }
+.dc-pick-item { gap: 12px; }
+.dc-pick-item:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.dc-pick-name { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13px; }
+.dc .dc-pick-icon { width: 24px; height: 24px; flex: none; }
+.dc-pick-tags { display: flex; align-items: center; gap: 6px; flex: none; }
+
+/* Rows: a tick box or a rank picker, with the source under the name. */
+.dc-check, .dc-rank-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+  font-size: 13px;
+}
+.dc-check { cursor: pointer; }
+.dc-check input, .dc-own-main input {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  margin: 0;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+.dc-check-inline { flex: none; gap: 6px; padding: 0; white-space: nowrap; font-size: 12.5px; color: var(--text-dim); }
+.dc-row-text { display: flex; flex-direction: column; flex: 1; min-width: 0; line-height: 1.3; }
+.dc-row-name { color: var(--text); }
+.dc-src { font-size: 11.5px; color: var(--text-dim); }
+.dc-val { flex: none; max-width: 45%; text-align: right; font-size: 12px; color: var(--gold-light); }
+.dc .dc-mini-icon { width: 26px; height: 26px; flex: none; }
+.dc-rank { flex: none; min-width: 112px; max-width: 48%; }
+
+/* The hero's own abilities */
+.dc-own-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border-soft);
+}
+.dc-own-row:first-child { border-top: 0; padding-top: 0; }
+.dc-own-main { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; font-size: 13px; cursor: pointer; }
+.dc .dc-ab-icon { width: 36px; height: 36px; }
+.dc-own-row.off .dc-ab-icon { filter: grayscale(1) brightness(0.6); }
+.dc-own-row.off .dc-row-name { color: var(--text-dim); }
+.dc-ult {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 4px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  vertical-align: 1px;
+  color: var(--gold);
+  border: 1px solid rgba(255, 204, 0, 0.5);
+}
+.dc-own-hint { margin: 10px 0 0; }
+
+/* Tomes */
+.dc-tomes { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.dc-tome {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  font-size: 13px;
+}
+.dc-tome.on { border-color: rgba(255, 204, 0, 0.6); }
+.dc .dc-tome-icon { width: 32px; height: 32px; flex: none; }
+.dc-stepper { display: flex; align-items: center; gap: 4px; flex: none; }
+.dc-stepper button {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+.dc-stepper button:hover { border-color: var(--gold); color: var(--gold); }
+.dc-stepper button:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.dc-tome-n {
+  min-width: 22px;
+  text-align: center;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold-light);
+}
+
+/* Number fields and the target-type switch */
+.dc-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0;
+  font-size: 13px;
+}
+.dc-field > span:last-child { display: flex; align-items: center; gap: 6px; }
+.dc-field .dc-num { width: 76px; text-align: right; }
+.dc-unit { min-width: 10px; font-size: 12px; color: var(--text-dim); }
+.dc-seg { display: flex; }
+.dc-seg label { cursor: pointer; }
+.dc-seg input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.dc-seg span {
+  display: block;
+  margin-left: -1px;
+  padding: 5px 10px;
+  font-size: 12.5px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+}
+.dc-seg label:first-child span { margin-left: 0; }
+.dc-seg input:checked + span {
+  position: relative;
+  z-index: 1;
+  background: rgba(255, 204, 0, 0.14);
+  border-color: var(--gold);
+  color: var(--gold-light);
+}
+.dc-seg input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 1px; }
+
+/* Results */
+.dc-results {
+  position: sticky;
+  top: calc(var(--header-h) + 16px);
+  max-height: calc(100vh - var(--header-h) - 32px);
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+}
+.dc-head { display: flex; align-items: center; gap: 12px; }
+.dc-head-name { font-family: var(--display); font-size: 18px; font-weight: 700; color: var(--gold-light); }
+.dc-head-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: var(--text-dim);
+}
+.dc-wc3 {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  background: #000;
+  border: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 13px;
+}
+.dc-wc3-row { display: flex; gap: 8px; }
+.dc-wc3-k { min-width: 108px; color: var(--gold); }
+.dc-white { color: #fff; }
+.dc-green { color: var(--vital); }
+.dc-green.neg { color: #ff4d4d; }
+.dc-attrs {
+  display: flex;
+  gap: 14px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid #1c1c1c;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.dc-attr b { font-weight: 600; color: #fff; }
+.dc-attr.prim { color: var(--attr); }
+.dc-attr.prim b { text-decoration: underline; text-decoration-color: var(--attr); text-underline-offset: 3px; }
+.dc-warn {
+  padding: 8px 10px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #ffb054;
+  background: rgba(255, 140, 0, 0.08);
+  border: 1px solid rgba(255, 140, 0, 0.55);
+}
+.dc-block { padding-top: 12px; border-top: 1px solid var(--border); }
+.dc-block-h {
+  margin-bottom: 10px;
+  font-family: var(--display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+}
+.dc-block-h .dc-dim { margin-left: 4px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+.dc-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+.dc-tile {
+  min-width: 0;
+  padding: 8px 6px;
+  text-align: center;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+}
+.dc-tile.main { background: rgba(255, 204, 0, 0.07); border-color: rgba(255, 204, 0, 0.6); }
+.dc-tile-v {
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+.dc-tile.main .dc-tile-v { color: var(--gold-light); }
+.dc-tile-k {
+  margin-top: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.dc-tile-sub { font-size: 10.5px; color: var(--text-dim); opacity: 0.8; }
+.dc-kv {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 3px 0;
+  font-size: 13px;
+}
+.dc-kv-k { flex: 1 1 auto; min-width: 0; color: var(--text); }
+.dc-kv-v {
+  flex: 0 1 auto;
+  max-width: 62%;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold-light);
+}
+.dc-kv-sub { padding: 1px 0 1px 12px; font-size: 11.5px; }
+.dc-kv-sub .dc-kv-k, .dc-kv-sub .dc-kv-v { color: var(--text-dim); }
+.dc-kv-total { margin-top: 4px; padding-top: 5px; border-top: 1px dashed var(--border); font-weight: 600; }
+.dc-notes { padding-left: 18px; list-style: disc; font-size: 12px; line-height: 1.5; color: var(--text-dim); }
+.dc-notes li + li { margin-top: 4px; }
+.dc-assume { padding-top: 10px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-dim); }
+.dc-assume summary { cursor: pointer; font-size: 12.5px; color: var(--gold-light); }
+.dc-assume ul { margin-top: 8px; padding-left: 18px; list-style: disc; line-height: 1.5; }
+.dc-assume li + li { margin-top: 3px; }
+
+@media (max-width: 1080px) {
+  .dc-layout { grid-template-columns: minmax(0, 1fr); }
+  .dc-results { position: static; max-height: none; overflow: visible; }
+}
+@media (max-width: 720px) {
+  .dc-grid2 { grid-template-columns: minmax(0, 1fr); }
+  .dc-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dc-hero-select { max-width: none; }
+}
+
+
+/* ─── HEROES: ROSTER BESIDE THE SHEET ───────────────────────────────────────
+   On a wide screen with a mouse (app.js: rail.mq) the roster is a column that
+   stays put and the sheet opens beside it. Four portraits across at their
+   native 64px, grouped by race as in the map's hero selector. The table beside
+   it is in attribute blocks, so the attribute dropdown sits this layout out. */
+#hero-list.hero-layout {
+  display: grid;
+  grid-template-columns: 274px minmax(0, 1fr);
+  column-gap: 28px;
+  align-items: start;
+}
+/* It sticks exactly where it starts, main's 24px under the header: any other
+   distance makes the column hop each time the page leaves or reaches the top.
+   The negative margin lets it reach into main's bottom padding, so the end of
+   the page does not push it up either. */
+.hero-rail { position: sticky; top: calc(var(--header-h) + 24px); margin-bottom: -16px; }
+/* On a short window the column would be taller than the space under the header
+   and its last row could never be reached, so there it just scrolls away. */
+@media (max-height: 740px) { .hero-rail { position: static; } }
+
+.hero-rail .search-bar { margin-bottom: 16px; }
+/* The other tabs use the roster's field, size for size, so the search does not
+   change or move when the tab does. */
+@media (min-width: 1200px) and (hover: hover) {
+  .search-bar { gap: 6px; }
+  .search-bar input { flex: 0 0 162px; min-width: 0; padding: 9px 10px; font-size: 13px; }
+  .search-bar select { flex: 0 0 106px; min-width: 0; padding: 9px 4px 9px 8px; font-size: 13px; }
+}
+.hero-rail #hero-filter-stat { display: none; }
+
+.rail-group + .rail-group { margin-top: 16px; }
+.rail-group-h { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+.rail-group-h .hero-attr { font-size: 11px; }
+.rail-group-n {
+  font-family: var(--body);
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-dim);
+}
+/* The same rule the shop headings draw, in the attribute's colour. */
+.rail-group-h::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--attr, var(--border)), transparent);
+  opacity: 0.4;
+}
+.rail-grid { display: grid; grid-template-columns: repeat(4, 64px); gap: 6px; }
+
+/* Each race's heading in its own colour, keeping clear of red, green and blue,
+   which on this page mean an attribute. */
+.race-human     { --attr: #e0b84a; }
+.race-orc       { --attr: #dc7a3e; }
+.race-undead    { --attr: #a98ad8; }
+.race-night-elf { --attr: #45b8a8; }
+.race-neutral   { --attr: #b0a898; }
+/* On a short window the blocks close up so the last portrait still fits. */
+@media (max-height: 800px) {
+  .rail-group + .rail-group { margin-top: 9px; }
+  .rail-group-h { margin-bottom: 4px; }
+}
+
+.hero-rail .rail-tile {
+  display: block;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  background: #000;
+}
+/* The frame is drawn over the picture, not around it: a border would either
+   grow the tile past 64px or shave the portrait under it. */
+.hero-rail .rail-tile::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.09);
+  pointer-events: none;
+  transition: box-shadow 0.12s;
+}
+.hero-rail .rail-tile:hover::before { box-shadow: inset 0 0 0 1px var(--gold-dim); }
+.hero-rail .rail-tile.selected::before { box-shadow: inset 0 0 0 2px var(--gold); }
+/* A filter dims what it rules out instead of removing it, so the roster keeps
+   its shape and a hero keeps its place. */
+.hero-rail .rail-tile.is-dim .hero-portrait { opacity: 0.2; filter: grayscale(1); }
+.hero-rail .rail-tile.is-dim:hover .hero-portrait { opacity: 0.6; filter: none; }
+
+/* The name, the moment the pointer or the keyboard lands on a portrait. Same
+   recipe as the restock tooltip on an item card. */
+.hero-rail .rail-tile::after {
+  content: attr(data-name);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  transform: translateX(-50%);
+  padding: 4px 8px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text);
+  font-family: var(--body);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s;
+  z-index: 10;
+}
+.hero-rail .rail-tile:hover::after, .hero-rail .rail-tile:focus-visible::after { opacity: 1; }
+/* The outer columns anchor their label to their own edge, so a long name does
+   not run off the side of the page. */
+.rail-grid .rail-tile:nth-child(4n+1)::after { left: 0; transform: none; }
+.rail-grid .rail-tile:nth-child(4n)::after { left: auto; right: 0; transform: none; }
+
+.hero-pane { min-width: 0; }
+.pane-bar { display: flex; align-items: center; min-height: 26px; margin-bottom: 10px; }
+.pane-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 0;
+  background: none;
+  border: 0;
+  color: var(--text-dim);
+  font-family: var(--body);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.pane-back::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-left: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+.pane-back:hover { color: var(--gold-light); }
+.pane-back:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.hero-sheet { animation: panelFadeIn 0.15s ease; }
+
+/* The roster table: every hero at one level, on the same ladder cells the
+   spell tables use. Bars only where a column is a quantity that climbs. */
+.roster-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 28px; margin-bottom: 14px; }
+.roster-title {
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.roster-level { flex: 1 1 300px; max-width: 460px; margin-bottom: 0; }
+/* Every heading on one line. The spell tables give each column the same width
+   and let a long name wrap, which here stacked "Base Attack Timer" three lines
+   high over a two-digit number. Auto layout sizes each column to its heading
+   instead; the hero column takes only what its longest name needs. */
+.levels-table.roster-table { table-layout: auto; font-size: 13px; margin-top: 0; }
+.levels-table.roster-table th { white-space: nowrap; padding: 0 12px 6px 8px; letter-spacing: 0.04em; }
+.levels-table.roster-table th:first-child,
+.levels-table.roster-table td:first-child { width: 1%; padding-left: 0; }
+.levels-table.roster-table td { padding: 4px 8px 6px; vertical-align: middle; }
+.levels-table.roster-table td:first-child {
+  padding-right: 16px;
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text);
+}
+.roster-table th button { all: unset; position: relative; cursor: pointer; }
+.roster-table th button:hover { color: var(--text); }
+.roster-table th button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+/* The sort arrow hangs in the heading's right padding instead of taking a
+   place in the line: reserved beside every label it cost the row 117px. */
+.roster-table th button::after {
+  content: '';
+  position: absolute;
+  left: calc(100% + 3px);
+  top: 50%;
+  margin-top: -2px;
+  border: 4px solid transparent;
+  border-top-color: currentColor;
+  border-bottom-width: 0;
+  opacity: 0;
+}
+.roster-table th[aria-sort] button { color: var(--gold-light); }
+.roster-table th[aria-sort] button::after { opacity: 1; }
+.roster-table th[aria-sort="ascending"] button::after { transform: rotate(180deg); }
+.roster-table th.roster-th-STR { color: var(--str); }
+.roster-table th.roster-th-AGI { color: var(--agi); }
+.roster-table th.roster-th-INT { color: var(--int); }
+.roster-table tbody tr { cursor: pointer; }
+.levels-table.roster-table tbody tr:hover td { background: var(--bg2); }
+.who-btn {
+  all: unset;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+.who-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.who-btn img { display: block; flex: none; border-left: 3px solid var(--attr, var(--border)); }
+.who-name {
+  font-family: var(--display);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--text);
+  white-space: nowrap;
+}
+.roster-table tbody tr:hover .who-name { color: var(--gold-light); }
+/* A hero's own primary attribute is the one figure in the row that says what
+   kind of hero this is. */
+.roster-table td.prim { color: var(--attr); font-weight: 600; }
+.levels-table td.lv-str { --bar: var(--str); }
+.levels-table td.lv-agi { --bar: var(--agi); }
+.levels-table td.lv-int { --bar: var(--int); }
+/* Measured against the pane, not the window. The whole table needs 949px;
+   under 960px the headings close up (911px), and under 920px Cast Point gives
+   way as well (833px) -- the column a comparison misses least, and one the
+   hero's sheet still lists. The roster layout starts at a 1200px window, where
+   the pane is 846px even with a scrollbar beside it. Scrolling sideways inside
+   the wrap is only the last resort, so that a wider fallback font cannot push
+   the page itself past the edge of the screen. */
+.roster-wrap { container-type: inline-size; overflow-x: auto; }
+@container (max-width: 960px) {
+  .levels-table.roster-table th { letter-spacing: 0.02em; padding-right: 10px; }
+  .levels-table.roster-table td:first-child { padding-right: 12px; }
+}
+@container (max-width: 920px) {
+  .roster-table .roster-optional { display: none; }
+}
+
+/* ─── SHOP BAR ──────────────────────────────────────────────────────────────
+   Set small and in sentence case so it cannot be mistaken for the tabs above
+   it. app.js (SHOP BAR) builds it, marks the shop in view, and keeps data-more
+   saying which end of a scrolled row hides more names. */
+.jump-bar[hidden] { display: none !important; }
+.jump-bar {
+  position: sticky;
+  top: var(--header-h);
+  z-index: 20;
+  margin: -8px -20px 16px;
+  padding: 0 20px;
+  background: var(--bg);
+  border-bottom: 1px solid transparent;
+}
+.jump-bar.is-stuck { border-bottom-color: var(--border); }
+.jump-row {
+  position: relative;
+  display: flex;
+  gap: 0 22px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.jump-row::-webkit-scrollbar { display: none; }
+.jump-bar[data-more="right"] .jump-row {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 64px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 64px), transparent);
+}
+.jump-bar[data-more="left"] .jump-row {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 64px);
+  mask-image: linear-gradient(90deg, transparent, #000 64px);
+}
+.jump-bar[data-more="both"] .jump-row {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 64px, #000 calc(100% - 64px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 64px, #000 calc(100% - 64px), transparent);
+}
+.jump-arrow {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 30px;
+  display: none;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: var(--bg);
+  color: var(--text-soft);
+  cursor: pointer;
+}
+.jump-arrow.is-left { left: 20px; justify-content: flex-start; }
+.jump-arrow.is-right { right: 20px; justify-content: flex-end; }
+.jump-arrow:hover { color: var(--gold-light); }
+@media (hover: hover) {
+  .jump-bar:is([data-more="left"], [data-more="both"]) .jump-arrow.is-left,
+  .jump-bar:is([data-more="right"], [data-more="both"]) .jump-arrow.is-right { display: flex; }
+}
+.jump-btn {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 10px 0 8px;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--text-dim);
+  font-family: var(--body);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.12s, border-color 0.12s;
+}
+.jump-n { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--text-dim); }
+.jump-btn:hover { color: var(--text); }
+.jump-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.jump-btn.is-here { color: var(--gold-light); border-bottom-color: var(--gold); }
+.jump-btn.is-here .jump-n { color: var(--gold); }
+@media (max-width: 820px) {
+  .jump-bar { margin: -6px -14px 14px; padding: 0 14px; }
+  .jump-arrow.is-left { left: 14px; }
+  .jump-arrow.is-right { right: 14px; }
+}
+
+/* ─── SEARCH EVERYTHING ─────────────────────────────────────────────────────
+   The field at the right end of the header (app.js: SEARCH EVERYTHING). */
+.find-pop[hidden] { display: none !important; }
+.find {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: none;
+  margin-left: auto;
+}
+.find svg { width: 14px; height: 14px; flex: none; }
+.find-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  /* What the row has left after the wordmark, the six tabs and their gaps
+     (936px), between 200 and 270px. 100vw counts the page scrollbar and the
+     header does not, so the sum keeps back 17px for one (Chrome draws this
+     site's at 6px, Firefox on Windows up to 17px) and 13px of slack. Sized off
+     100vw alone the field overflowed the row by the scrollbar's width and
+     pushed the last tab onto a second line. */
+  width: clamp(200px, calc(100vw - 966px), 270px);
+  height: 32px;
+  padding: 0 7px 0 10px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+}
+.find-field:focus-within { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+#find-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  background: none;
+  border: 0;
+  outline: 0;
+  color: var(--text);
+  font-family: var(--body);
+  font-size: 13px;
+}
+#find-input::placeholder { color: var(--text-dim); }
+.find-key {
+  flex: none;
+  min-width: 18px;
+  padding: 0 5px;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  font-family: var(--body);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  text-align: center;
+}
+.find-field:focus-within .find-key { visibility: hidden; }
+.find-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 100%;
+  background: none;
+  border: 0;
+  color: #fff;
+  cursor: pointer;
+}
+.find-toggle svg { width: 17px; height: 17px; }
+.find-toggle:hover { color: var(--gold); }
+.find-toggle:focus-visible { outline: 2px solid var(--gold); outline-offset: -4px; }
+
+.find-pop {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 470px;
+  max-height: min(72vh, 660px);
+  overflow-y: auto;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  box-shadow: 0 22px 44px rgba(0,0,0,0.7);
+  z-index: 130;
+}
+.find-group + .find-group { border-top: 1px solid var(--border); }
+.find-h {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px 5px;
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.find-more { font-weight: 500; letter-spacing: 0; text-transform: none; font-size: 11px; }
+.find-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+.find-opt[aria-selected="true"] { background: var(--bg3); box-shadow: inset 3px 0 0 var(--gold); }
+.find-icon { display: block; flex: none; width: 32px; height: 32px; background-color: #000; }
+.find-text { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+.find-name {
+  font-family: var(--display);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.find-sub {
+  display: flex;
+  gap: 10px;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+.find-ctx { flex: none; }
+.find-snip { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--text-soft); }
+.find mark { background: none; color: var(--gold-light); font-weight: 600; }
+.find-empty { display: flex; flex-direction: column; gap: 4px; padding: 22px 16px; text-align: center; }
+.find-empty strong { font-family: var(--display); font-size: 15px; font-weight: 600; color: var(--text); }
+.find-empty span { font-size: 12.5px; color: var(--text-dim); }
+
+/* Below 1166px a 200px field no longer fits beside the six tabs once a
+   scrollbar takes its share, so it folds to a button. Open, it drops down
+   from the button's corner of the header as one panel, field on top and
+   results under it; on a phone it takes the whole width. */
+@media (max-width: 1165px) {
+  .find { align-self: stretch; }
+  .find-toggle { display: flex; }
+  .find-field { display: none; }
+  .find.is-open .find-field {
+    display: flex;
+    position: fixed;
+    top: var(--header-h);
+    right: 0;
+    width: min(520px, 100vw);
+    height: 46px;
+    padding: 0 16px;
+    border-width: 0 0 1px 1px;
+    z-index: 131;
+  }
+  .find.is-open .find-field:focus-within { box-shadow: none; border-color: var(--border); border-bottom-color: var(--gold); }
+  .find-pop {
+    position: fixed;
+    top: calc(var(--header-h) + 46px);
+    right: 0;
+    width: min(520px, 100vw);
+    max-height: calc(100vh - var(--header-h) - 46px);
+    border-width: 0 0 1px 1px;
+  }
+}
+@media (max-width: 600px) {
+  .find.is-open .find-field,
+  .find-pop { left: 0; width: auto; border-left-width: 0; }
+}
+
+/* ─── PANELS: LINK AND CLOSE ────────────────────────────────────────────────
+   An open panel has an address now, so it gets the two controls an address
+   implies: copy it, and leave. Quiet ghost buttons on the title's own line. */
+.panel-tools { display: flex; gap: 6px; flex: none; margin-left: auto; }
+.panel-tool {
+  padding: 8px 10px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 0;
+  color: var(--text-dim);
+  font-family: var(--body);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.12s, border-color 0.12s;
+}
+.panel-tool:hover { color: var(--gold-light); border-color: var(--gold-dim); }
+.panel-tool:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+
+/* The pinned strip of a long hero sheet in the grid. It takes no height of its
+   own: the anchor is a zero-height sticky line at the top of the panel, and the
+   strip hangs from it only once the real title has scrolled under the header
+   (app.js sets .is-stuck). */
+.panel-stick { position: sticky; top: var(--header-h); height: 0; margin: 0 -24px; z-index: 6; }
+.panel-stickbar {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 44px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px 0 14px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 12px 18px -12px rgba(0,0,0,0.9);
+}
+.detail-panel.is-stuck .panel-stickbar { display: flex; }
+.panel-stickbar img { display: block; flex: none; }
+.panel-stick-name {
+  margin-right: auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--display);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+@media (max-width: 600px) {
+  .panel-stick { margin: 0 -14px; }
+  /* No room beside the title on a phone: the two buttons take the line under
+     it, still above the rule that closes the header. */
+  .detail-header:has(.panel-tools) { flex-wrap: wrap; }
+  .panel-tools { flex-basis: 100%; margin-left: 0; }
+}
+
+/* A search result that points at one spell lights that spell up on arrival. */
+.spell-flash { animation: spellFlash 1.8s ease-out 1; }
+@keyframes spellFlash {
+  0%, 40% { box-shadow: 0 0 0 2px var(--gold); }
+  100%    { box-shadow: 0 0 0 2px transparent; }
+}
