@@ -2039,6 +2039,7 @@
           "dmg_taken_pct": 220,
           "dmg_dealt_pct": 18,
           "casting_delay": 0.5,
+          "bounty": 50,
           "levels": [
             {
               "rank": 1,
@@ -2865,7 +2866,7 @@
           "levels": [
             {
               "rank": 1,
-              "damage": 70
+              "damage": 75
             },
             {
               "rank": 2,
@@ -2873,19 +2874,19 @@
             },
             {
               "rank": 3,
-              "damage": 190
+              "damage": 200
             },
             {
               "rank": 4,
-              "damage": 250
+              "damage": 270
             },
             {
               "rank": 5,
-              "damage": 310
+              "damage": 340
             },
             {
               "rank": 6,
-              "damage": 370
+              "damage": 410
             }
           ],
           "icon": "icons/spell-shockwave.png"
@@ -2898,7 +2899,7 @@
           "levels": [
             {
               "rank": 1,
-              "damage": 90,
+              "damage": 85,
               "stun_heroes": 2,
               "stun_units": 3,
               "area": 310,
@@ -3274,31 +3275,31 @@
               "rank": 2,
               "heal": 215,
               "jumps": 4,
-              "mana": 95
+              "mana": 100
             },
             {
               "rank": 3,
               "heal": 300,
               "jumps": 5,
-              "mana": 100
+              "mana": 110
             },
             {
               "rank": 4,
               "heal": 385,
               "jumps": 6,
-              "mana": 105
+              "mana": 120
             },
             {
               "rank": 5,
               "heal": 470,
               "jumps": 7,
-              "mana": 110
+              "mana": 130
             },
             {
               "rank": 6,
               "heal": 555,
               "jumps": 8,
-              "mana": 115
+              "mana": 140
             }
           ],
           "icon": "icons/spell-healingwave.png"
@@ -3311,44 +3312,44 @@
           "levels": [
             {
               "rank": 1,
-              "duration_heroes": 2.8,
+              "duration_heroes": 2.75,
               "duration_units": 10,
-              "mana": 70,
+              "mana": 75,
               "cooldown": 7
             },
             {
               "rank": 2,
               "duration_heroes": 3.4,
               "duration_units": 12,
-              "mana": 80,
+              "mana": 85,
               "cooldown": 8
             },
             {
               "rank": 3,
               "duration_heroes": 4.0,
               "duration_units": 14,
-              "mana": 90,
+              "mana": 95,
               "cooldown": 9
             },
             {
               "rank": 4,
               "duration_heroes": 4.6,
               "duration_units": 16,
-              "mana": 100,
+              "mana": 105,
               "cooldown": 10
             },
             {
               "rank": 5,
               "duration_heroes": 5.2,
               "duration_units": 18,
-              "mana": 110,
+              "mana": 115,
               "cooldown": 11
             },
             {
               "rank": 6,
               "duration_heroes": 5.8,
               "duration_units": 20,
-              "mana": 120,
+              "mana": 125,
               "cooldown": 12
             }
           ],
@@ -3444,7 +3445,7 @@
             },
             {
               "rank": 2,
-              "cooldown": 120,
+              "cooldown": 125,
               "area": 1000,
               "mana": 200
             }
@@ -6055,8 +6056,8 @@
             {
               "rank": 1,
               "dmg_units": 100,
-              "dmg_buildings": 45,
-              "dmg_buildings_factor_pct": 45,
+              "dmg_buildings": 50,
+              "dmg_buildings_factor_pct": 50,
               "area": 1100,
               "cooldown": 120,
               "mana": 150,
@@ -6810,19 +6811,19 @@
             {
               "rank": 4,
               "mana": 35,
-              "distance": 985,
-              "cooldown": 1.35
+              "distance": 980,
+              "cooldown": 1.4
             },
             {
               "rank": 5,
               "mana": 30,
-              "distance": 1055,
-              "cooldown": 0.75
+              "distance": 1050,
+              "cooldown": 0.8
             },
             {
               "rank": 6,
               "mana": 25,
-              "distance": 1110,
+              "distance": 1100,
               "cooldown": 0.5
             }
           ],
@@ -8786,8 +8787,8 @@
             {
               "rank": 1,
               "dmg_units": 170,
-              "dmg_buildings": 275,
-              "dmg_buildings_factor_pct": 161.8,
+              "dmg_buildings": 280,
+              "dmg_buildings_factor_pct": 164.7,
               "cooldown": 180
             },
             {
@@ -9062,9 +9063,9 @@
           "levels": [
             {
               "rank": 1,
-              "dmg_per_wave": 50,
+              "dmg_per_wave": 45,
               "dmg_buildings": 20,
-              "dmg_buildings_factor_pct": 40,
+              "dmg_buildings_factor_pct": 44.4,
               "fire_dmg": 5,
               "waves": 6,
               "area": 200,
@@ -9073,9 +9074,9 @@
             },
             {
               "rank": 2,
-              "dmg_per_wave": 60,
+              "dmg_per_wave": 55,
               "dmg_buildings": 24,
-              "dmg_buildings_factor_pct": 40,
+              "dmg_buildings_factor_pct": 43.6,
               "fire_dmg": 10,
               "waves": 6,
               "area": 225,
@@ -9719,6 +9720,7 @@
           "type": "active",
           "description": "Summons a proud hawk to spy on your enemies. The hawk gains new abilities as the spell levels up.",
           "duration": 70,
+          "attack_range": 400,
           "levels": [
             {
               "rank": 1,
@@ -10697,7 +10699,7 @@
             {
               "rank": 6,
               "move_bonus_pct": 75,
-              "attack_bonus_pct": 150,
+              "attack_bonus_pct": 145,
               "duration": 20,
               "mana": 50,
               "cooldown": 25
@@ -11160,6 +11162,7 @@
           "name": "Sacred Aura",
           "type": "aura",
           "description": "Gives additional magic resistance and increased healing received to nearby friendly units.",
+          "notes": "The bonus healing also raises the lifesteal of Mask of Death and Killmaim: at level 6, from 35% to 45.5% and from 50% to 65%.",
           "area": 900,
           "levels": [
             {
@@ -11222,7 +11225,7 @@
               "bonus_duration": 50,
               "stun_duration": 3,
               "summon_damage": 1000,
-              "area": 900
+              "area": 800
             }
           ],
           "icon": "icons/spell-cleansingfire.png"

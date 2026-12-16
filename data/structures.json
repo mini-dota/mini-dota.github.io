@@ -16,7 +16,7 @@
       "attack_type": "Piercing",
       "attack_cooldown": 1,
       "attack_range": 700,
-      "missile_speed": 1700,
+      "missile_speed": 1600,
       "bounty": 400,
       "bounty_lumber": 2,
       "abilities": [
@@ -46,7 +46,7 @@
       "attack_type": "Piercing",
       "attack_cooldown": 1,
       "attack_range": 700,
-      "missile_speed": 1700,
+      "missile_speed": 1600,
       "bounty": 600,
       "bounty_lumber": 2,
       "abilities": [
@@ -76,7 +76,7 @@
       "attack_type": "Piercing",
       "attack_cooldown": 1,
       "attack_range": 700,
-      "missile_speed": 1700,
+      "missile_speed": 1600,
       "bounty": 800,
       "bounty_lumber": 4,
       "abilities": [
@@ -102,7 +102,7 @@
       "attack_type": "Piercing",
       "attack_cooldown": 1,
       "attack_range": 700,
-      "missile_speed": 1700,
+      "missile_speed": 1600,
       "abilities": [
         {
           "name": "Invulnerable",
@@ -135,7 +135,7 @@
       "attack_type": "Piercing",
       "attack_cooldown": 1,
       "attack_range": 700,
-      "missile_speed": 1700,
+      "missile_speed": 1600,
       "abilities": [
         {
           "name": "Magic Sentry",
@@ -197,7 +197,7 @@
       "attack_type": "Piercing",
       "attack_cooldown": 1,
       "attack_range": 700,
-      "missile_speed": 1700,
+      "missile_speed": 1600,
       "bounty": 400,
       "bounty_lumber": 2,
       "abilities": [
@@ -227,7 +227,7 @@
       "attack_type": "Piercing",
       "attack_cooldown": 1,
       "attack_range": 700,
-      "missile_speed": 1700,
+      "missile_speed": 1600,
       "bounty": 600,
       "bounty_lumber": 2,
       "abilities": [
@@ -257,7 +257,7 @@
       "attack_type": "Piercing",
       "attack_cooldown": 1,
       "attack_range": 700,
-      "missile_speed": 1700,
+      "missile_speed": 1600,
       "bounty": 800,
       "bounty_lumber": 4,
       "abilities": [
@@ -283,7 +283,7 @@
       "attack_type": "Piercing",
       "attack_cooldown": 1,
       "attack_range": 700,
-      "missile_speed": 1700,
+      "missile_speed": 1600,
       "abilities": [
         {
           "name": "Invulnerable",
@@ -316,7 +316,7 @@
       "attack_type": "Piercing",
       "attack_cooldown": 1,
       "attack_range": 700,
-      "missile_speed": 1700,
+      "missile_speed": 1600,
       "abilities": [
         {
           "name": "Magic Sentry",

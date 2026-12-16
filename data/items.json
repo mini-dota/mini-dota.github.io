@@ -873,7 +873,7 @@
       "id": "cloak_of_flames",
       "name": "Cloak of Flames +10",
       "category": "Upgradable 2",
-      "cost": 435,
+      "cost": 440,
       "upgrade_tiers": 4,
       "effect_type": "passive",
       "description": "Permanent Immolation\nDeals 10 damage per second in an area of 260.",
@@ -1095,7 +1095,7 @@
       "icon_cols": 4,
       "icon_rows": 3,
       "raw_code": "rump",
-      "stock_replenish_interval": 110
+      "stock_replenish_interval": 105
     },
     {
       "id": "sturdy_war_axe",
@@ -1369,7 +1369,7 @@
         "life_steal_pct": 35,
         "bonus_dmg": 10
       },
-      "notes": "Stacks with Orb effects; does NOT stack with itself. Illusions do not benefit from it.",
+      "notes": "Stacks with Orb effects; does NOT stack with itself. Illusions do not benefit from it. Sacred Aura raises the lifesteal by its healing bonus.",
       "icon": "icons/maskofdeath.png",
       "icon_index": null,
       "icon_cols": 4,
@@ -1693,7 +1693,7 @@
         "life_steal_pct": 50,
         "bonus_dmg": 50
       },
-      "notes": "Legendary - drops on hero death. Stacks with Orb effects. Non-Stackable with other Passive Lifesteal effects. Illusions do not benefit from it.",
+      "notes": "Legendary - drops on hero death. Stacks with Orb effects. Non-Stackable with other Passive Lifesteal effects. Illusions do not benefit from it. Sacred Aura raises the lifesteal by its healing bonus.",
       "icon": "icons/killmaim.png",
       "icon_index": null,
       "icon_cols": 3,
@@ -1874,11 +1874,11 @@
       "name": "Staff of Negation",
       "category": "Goblin Laboratory",
       "cost": 1500,
-      "cost_lumber": 2,
+      "cost_lumber": 1,
       "effect_type": "active",
-      "description": "Active Dispel\nDispels all magical effects in a target area.\n\nDeals 600 damage to summoned units.",
+      "description": "Active Dispel\nDispels all magical effects in a target area.\n\nDeals 800 damage to summoned units.",
       "stats": {
-        "active_dmg_summoned": 600,
+        "active_dmg_summoned": 800,
         "active_cooldown": 30,
         "active_range": 600,
         "active_aoe": 250
@@ -1924,7 +1924,7 @@
       "stats": {
         "move_speed": 60,
         "blink_range": 900,
-        "active_cooldown": 25
+        "active_cooldown": 30
       },
       "notes": "",
       "icon": "icons/blinkdaggerofescape.png",
@@ -2052,7 +2052,7 @@
       "id": "ancestral_staff",
       "name": "Ancestral Staff",
       "category": "Summon",
-      "cost": 225,
+      "cost": 150,
       "effect_type": "active",
       "description": "Summons 2 Berserkers to fight for you.\nAlso grants the hero and friendly nearby units increased attack speed and movement speed.",
       "stats": {
@@ -2074,7 +2074,7 @@
       "id": "rod_of_necromancy",
       "name": "Rod of Necromancy",
       "category": "Summon",
-      "cost": 125,
+      "cost": 100,
       "effect_type": "active",
       "description": "Creates 2 Skeleton Warriors from a corpse.",
       "stats": {
