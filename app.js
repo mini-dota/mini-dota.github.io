@@ -63,8 +63,33 @@ async function loadData() {
   dataReady = true;
   // An address that names a panel opens it; any other is tidied to its tab.
   const { id } = parseRoute(location.hash);
-  if (id) openEntry(curTab, id);
+  if (id) land(curTab, id);
   else announce(curTab);
+}
+
+// Arriving on a link to one entry. The page is still settling when the panel
+// opens: the webfonts swap in and the icons load, and both change the height of
+// everything above the card. A smooth scroll aims once, at the start, so it came
+// to rest a slice too high, with the card's top under the shop bar. The jump is
+// made at once instead, and made again whenever the page shifts, until the
+// reader takes the scroll into their own hands.
+let landing = false;
+async function land(tab, id) {
+  landing = true;
+  try { await openEntry(tab, id); } finally { landing = false; }
+  let mine = true;
+  const stop = () => { mine = false; };
+  const evs = ['wheel', 'touchstart', 'keydown', 'mousedown'];
+  evs.forEach(e => window.addEventListener(e, stop, { once: true, passive: true }));
+  const again = () => {
+    if (!mine || curTab !== tab || openId[tab] !== id) return;
+    const card = cardOf(tab, id);
+    if (card && !(tab === 'heroes' && rail.on())) card.scrollIntoView({ block: 'start' });
+  };
+  document.fonts.ready.then(again);
+  if (document.readyState === 'complete') again();
+  else window.addEventListener('load', again, { once: true });
+  setTimeout(() => { again(); stop(); evs.forEach(e => window.removeEventListener(e, stop)); }, 1500);
 }
 
 async function loadBuildsFromSupabase() {
@@ -277,7 +302,7 @@ async function openEntry(tab, id, abilityName) {
   if (!card) { clearFilters(tab); card = cardOf(tab, id); }
   if (!card) return announce(tab);
   if (openId[tab] !== id) card.click();
-  else if (!(tab === 'heroes' && rail.on())) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  else if (!(tab === 'heroes' && rail.on())) card.scrollIntoView({ behavior: landing ? 'auto' : 'smooth', block: 'start' });
   if (!abilityName) return;
   // A search hit on one spell lights that spell up on arrival.
   setTimeout(() => {
@@ -2449,7 +2474,7 @@ function showInlineDetail(gridId, cardEl, htmlContent, id) {
   // row you clicked from just under the header with the panel opening directly
   // beneath it, so the next hero is one click away instead of one scroll.
   // html{scroll-padding-top} is what keeps the row clear of the sticky header.
-  cardEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  cardEl.scrollIntoView({ behavior: landing ? 'auto' : 'smooth', block: 'start' });
 }
 
 // ─── HELPERS ───────────────────────────────────────────────────────────────────

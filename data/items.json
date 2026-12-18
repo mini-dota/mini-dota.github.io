@@ -1790,7 +1790,7 @@
         "duration": 8,
         "bonus_dmg": 40
       },
-      "notes": "Legendary - drops on hero death. Orb effects do not stack. Unique - does not stack with other Unique effects.",
+      "notes": "Legendary - drops on hero death. Stacks only with Searing Arrows, Orb of Lightning, Lightning Claws and Orb of Slow; other orb effects do not stack with it. For both effects to work at once, the orb item must sit in an inventory slot ahead of Poisoned Blade (slots count from the top left). Unique - does not stack with other Unique effects.",
       "icon": "icons/poisonedblade.png",
       "icon_index": null,
       "icon_cols": 3,
