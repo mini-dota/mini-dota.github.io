@@ -10712,11 +10712,14 @@
           "type": "active",
           "description": "Hurls a flask of acid at a target. The flask breaks upon impact, splashing a powerful acid on nearby hostile units. Decreases armor and deals magic damage (less to secondary targets).",
           "cooldown": 12,
+          "duration": 15,
           "levels": [
             {
               "rank": 1,
               "primary_dmg": 190,
+              "primary_dmg_per_sec": 12.7,
               "secondary_dmg": 90,
+              "secondary_dmg_per_sec": 6,
               "armor_reduction": 3,
               "mana": 75,
               "area": 200
@@ -10724,7 +10727,9 @@
             {
               "rank": 2,
               "primary_dmg": 330,
+              "primary_dmg_per_sec": 22,
               "secondary_dmg": 160,
+              "secondary_dmg_per_sec": 10.7,
               "armor_reduction": 5,
               "mana": 80,
               "area": 250
@@ -10732,7 +10737,9 @@
             {
               "rank": 3,
               "primary_dmg": 470,
+              "primary_dmg_per_sec": 31.3,
               "secondary_dmg": 230,
+              "secondary_dmg_per_sec": 15.3,
               "armor_reduction": 7,
               "mana": 85,
               "area": 300
@@ -10740,7 +10747,9 @@
             {
               "rank": 4,
               "primary_dmg": 610,
+              "primary_dmg_per_sec": 40.7,
               "secondary_dmg": 300,
+              "secondary_dmg_per_sec": 20,
               "armor_reduction": 9,
               "mana": 90,
               "area": 350
@@ -10748,7 +10757,9 @@
             {
               "rank": 5,
               "primary_dmg": 750,
+              "primary_dmg_per_sec": 50,
               "secondary_dmg": 370,
+              "secondary_dmg_per_sec": 24.7,
               "armor_reduction": 11,
               "mana": 95,
               "area": 400
@@ -10756,7 +10767,9 @@
             {
               "rank": 6,
               "primary_dmg": 890,
+              "primary_dmg_per_sec": 59.3,
               "secondary_dmg": 440,
+              "secondary_dmg_per_sec": 29.3,
               "armor_reduction": 13,
               "mana": 100,
               "area": 450

@@ -592,7 +592,11 @@ function showHeroDetail(id, el) {
     // damage to buildings is its 30 times 50% -- so it rides in brackets after
     // that figure rather than standing as a column of its own.
     const FACTOR = '_factor_pct';
-    const isFactor = k => k.endsWith(FACTOR) && keys.includes(k.slice(0, -FACTOR.length));
+    // Damage dealt over time prints as the tooltip's total, and what it comes to
+    // each second rides in the same brackets: Acid Bomb's 190 (12.7/s).
+    const PER_SEC = '_per_sec';
+    const isFactor = k => [FACTOR, PER_SEC].some(suffix =>
+      k.endsWith(suffix) && keys.includes(k.slice(0, -suffix.length)));
     const colKeys = keys.filter(k => !paired.has(k) && !isFactor(k));
     // The heading belongs to the stat, not to the field: `dmg_min` is the
     // Damage column, and its `_min` only says which half of the pair it stores.
@@ -690,10 +694,12 @@ function showHeroDetail(id, el) {
       // that has one and not the other falls back to the single figure.
       const hi = k in rangeMax ? cellValue(rangeMax[k], lv) : undefined;
       const factor = v === undefined ? undefined : cellValue(k + FACTOR, lv);
+      const perSec = v === undefined ? undefined : cellValue(k + PER_SEC, lv);
       const text = (v === undefined ? '—'
         : hi === undefined ? statValue(k, v)
         : `${statValue(k, v)}–${statValue(rangeMax[k], hi)}`)
-        + (factor === undefined ? '' : ` <span class="lv-factor">(${factor}%)</span>`);
+        + (factor === undefined ? '' : ` <span class="lv-factor">(${factor}%)</span>`)
+        + (perSec === undefined ? '' : ` <span class="lv-factor">(${perSec}/s)</span>`);
       if (!(k in bars) || typeof v !== 'number') return `<td>${text}</td>`;
       // A stub floor, so a genuine zero still reads as a filled-in cell rather
       // than as one nobody got to.
